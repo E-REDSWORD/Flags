@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>𖤍|𝐑𝐄𝐃𝐒𝐖𝐎𝐑𝐃 — لعبة تخمين الأعلام</title>
+  <style>
+    :root{
+      --bg:#0e0f13;
+      --card:#151823;
+      --muted:#8a90a2;
+      --text:#e9ecf1;
+      --brand:#e11d48;
+      --brand-2:#ef4444;
+      --accent:#22c55e;
+      --border:#232638;
+      --select-bg:#1a1e2d;
+      --select-hover:#252b43;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font: 16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background:linear-gradient(90deg,rgba(225,29,72,.15),rgba(239,68,68,.05));
+      border-bottom:1px solid var(--border);
+      padding:14px 18px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px;
+      color:#fff; text-shadow:0 1px 0 rgba(0,0,0,.25);
+    }
+    .brand-badge{
+      background:linear-gradient(135deg,var(--brand),var(--brand-2));
+      color:#fff; padding:6px 10px; border-radius:10px; font-weight:900;
+      box-shadow:0 6px 20px rgba(225,29,72,.35), inset 0 0 0 1px rgba(255,255,255,.1);
+    }
+    main{max-width:1024px; margin:22px auto; padding:0 14px 40px}
+    .panel{
+      background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px;
+      box-shadow:0 8px 30px rgba(0,0,0,.25);
+    }
+    .grid{display:grid; gap:12px}
+    @media(min-width:720px){ .grid{grid-template-columns:1fr 1fr} }
+
+    label{font-weight:700; color:#dbe1ea; margin-bottom:6px; display:block}
+    select{
+      width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--border);
+      background:var(--select-bg); color:#e7ebf3; outline:none; appearance:none;
+      box-shadow: inset 0 0 0 9999px rgba(255,255,255,.01);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    select:hover {
+      background: var(--select-hover);
+      border-color: #3a4161;
+    }
+    select option {
+      padding: 10px;
+      background: var(--select-bg);
+      color: #e7ebf3;
+    }
+    select option:hover {
+      background: var(--brand);
+    }
+    .hint{color:var(--muted); font-size:13px; margin-top:4px}
+
+    .card{
+      margin-top:16px; background:#0f1320; border:1px dashed #2a2e42; border-radius:14px; padding:16px;
+    }
+    .flag-hero{
+      font-size:88px; line-height:1; filter:drop-shadow(0 6px 12px rgba(0,0,0,.35));
+      display:inline-block; user-select:text;
+    }
+    .info{display:grid; gap:8px; margin-top:12px}
+    .row{display:flex; gap:8px; align-items:flex-start; flex-wrap:wrap}
+    .label{color:#aab2c5; min-width:95px; font-weight:700}
+    .value{color:#f5f7fb}
+
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:14px}
+    button{
+      border:0; padding:12px 14px; border-radius:10px; cursor:pointer; font-weight:800;
+      color:#0c0c0d; background:linear-gradient(135deg,var(--accent),#16a34a);
+      box-shadow: 0 8px 18px rgba(34,197,94,.25), inset 0 0 0 1px rgba(255,255,255,.12);
+      transition: all 0.2s ease;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(34,197,94,.35);
+    }
+    .toast{
+      position:fixed; left:50%; transform:translateX(-50%); bottom:20px; padding:10px 14px;
+      background:#0b1222; border:1px solid #213259; color:#d9e3f8; border-radius:10px; display:none;
+      box-shadow:0 10px 30px rgba(0,0,0,.35); z-index:50; font-weight:700
+    }
+    .loading{
+      display:flex; align-items:center; gap:10px; color:#cbd5e1; font-weight:700; padding:10px 0
+    }
+    .dot{width:8px; height:8px; border-radius:50%; background:#cbd5e1; animation:b 1.2s infinite}
+    .dot:nth-child(2){animation-delay:.15s}
+    .dot:nth-child(3){animation-delay:.3s}
+    @keyframes b{0%,60%,100%{transform:translateY(0); opacity:.35}30%{transform:translateY(-6px); opacity:1}}
+    .footer-note{color:#9aa3b2; font-size:12px; margin-top:10px}
+    .muted-link{color:#cbd5e1; text-decoration:underline dotted}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">𖤍|𝐑𝐄𝐃𝐒𝐖𝐎𝐑𝐃</span>
+      <span>— لعبة تخمين الأعلام </span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="grid">
+        <div>
+          <label for="level">مستوى الصعوبة</label>
+          <select id="level" aria-label="مستوى الصعوبة">
+            <option value="" selected disabled>اختر مستوى الصعوبة…</option>
+            <option value="easy">سهل</option>
+            <option value="medium">متوسط</option>
+            <option value="hard">صعب</option>
+            <option value="very_hard">صعب جدا</option>
+            <option value="arab">دول عربية</option>
+            <option value="all">كل دول العالم</option>
+          </select>
+          <div class="hint">اختر المستوى ثم اختر العلم من القائمة التالية.</div>
+        </div>
+
+        <div>
+          <label for="country">اختر الدولة (العلم)</label>
+          <select id="country" aria-label="اختيار الدولة" disabled>
+            <option value="" selected>اختر المستوى أولا…</option>
+          </select>
+          <div class="hint">ستظهر هنا كل الدول الموافقة للمستوى المحدد.</div>
+        </div>
+      </div>
+
+      <div id="loading" class="loading" style="display:none; margin-top:12px;">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span>يتم تحميل بيانات الدول…</span>
+      </div>
+
+      <div id="gameCard" class="card" style="display:none;">
+        <div id="flag" class="flag-hero" aria-label="العلم" title="اضغط نسخ لنسخ العلم"></div>
+
+        <div class="info">
+          <div class="row">
+            <div class="label">اسم الدولة:</div>
+            <div id="name" class="value"></div>
+          </div>
+          <div class="row">
+            <div class="label">العاصمة:</div>
+            <div id="capital" class="value"></div>
+          </div>
+          <div class="row">
+            <div class="label">الموقع:</div>
+            <div id="location" class="value"></div>
+          </div>
+          <div class="row">
+            <div class="label">لغات:</div>
+            <div id="languages" class="value"></div>
+          </div>
+          <div class="row">
+            <div class="label">عدد السكان:</div>
+            <div id="population" class="value"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="copyAll">نسخ العلم</button>
+        </div>
+
+        <div class="footer-note">
+          تلميح: بالنقر على هذا الزر يمكنك نسخ العلم مباشرة ولصقه في شات الغرفة. ليراه اللاعبون ويخمنوا الدولة
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note" style="margin-top:16px;">
+      تم تنظيم الدول تلقائيا حسب تقدير تقريبي للصعوبة (بناءً على عدد السكان والمناطق).
+    </p>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">تم النسخ إلى الحافظة ✔︎</div>
+
+  <script>
+    // ————— Utilities —————
+    const $ = sel => document.querySelector(sel);
+    const levelEl = $('#level');
+    const countryEl = $('#country');
+    const flagEl = $('#flag');
+    const nameEl = $('#name');
+    const capitalEl = $('#capital');
+    const locationEl = $('#location');
+    const languagesEl = $('#languages');
+    const populationEl = $('#population');
+    const gameCard = $('#gameCard');
+    const loadingEl = $('#loading');
+    const toastEl = $('#toast');
+    const copyAllBtn = $('#copyAll');
+
+    const arabCca2 = new Set([
+      'DZ','BH','KM','DJ','EG','IQ','JO','KW','LB','LY','MA','MR','OM','PS','QA',
+      'SA','SO','SD','SY','TN','AE','YE'
+    ]);
+
+    // ترجمة المناطق إلى العربية
+    const regionAr = {
+      'Africa':'أفريقيا',
+      'Americas':'الأمريكيتان',
+      'Asia':'آسيا',
+      'Europe':'أوروبا',
+      'Oceania':'أوقيانوسيا',
+      'Antarctic':'القطب الجنوبي'
+    };
+    const subregionAr = {
+      'Northern Africa':'شمال أفريقيا',
+      'Western Africa':'غرب أفريقيا',
+      'Middle Africa':'وسط أفريقيا',
+      'Eastern Africa':'شرق أفريقيا',
+      'Southern Africa':'جنوب أفريقيا',
+      'Northern America':'أمريكا الشمالية',
+      'Latin America':'أمريكا اللاتينية',
+      'Caribbean':'الكاريبي',
+      'Central America':'أمريكا الوسطى',
+      'South America':'أمريكا الجنوبية',
+      'Western Asia':'غرب آسيا',
+      'Southern Asia':'جنوب آسيا',
+      'Central Asia':'وسط آسيا',
+      'Eastern Asia':'شرق آسيا',
+      'Southeast Asia':'جنوب شرق آسيا',
+      'Northern Europe':'شمال أوروبا',
+      'Western Europe':'غرب أوروبا',
+      'Eastern Europe':'شرق أوروبا',
+      'Southern Europe':'جنوب أوروبا',
+      'Australia and New Zealand':'أستراليا ونيوزيلندا',
+      'Micronesia':'ميكرونيزيا',
+      'Melanesia':'ميلانيزيا',
+      'Polynesia':'بولينيزيا'
+    };
+
+    // ترجمة أسماء الدول إلى العربية
+    const countryNamesAr = {
+      'Afghanistan': 'أفغانستان',
+      'Albania': 'ألبانيا',
+      'Algeria': 'الجزائر',
+      'Andorra': 'أندورا',
+      'Angola': 'أنغولا',
+      'Antigua and Barbuda': 'أنتيغوا وباربودا',
+      'Argentina': 'الأرجنتين',
+      'Armenia': 'أرمينيا',
+      'Australia': 'أستراليا',
+      'Austria': 'النمسا',
+      'Azerbaijan': 'أذربيجان',
+      'Bahamas': 'الباهاما',
+      'Bahrain': 'البحرين',
+      'Bangladesh': 'بنغلاديش',
+      'Barbados': 'بربادوس',
+      'Belarus': 'بيلاروس',
+      'Belgium': 'بلجيكا',
+      'Belize': 'بليز',
+      'Benin': 'بنين',
+      'Bhutan': 'بوتان',
+      'Bolivia': 'بوليفيا',
+      'Bosnia and Herzegovina': 'البوسنة والهرسك',
+      'Botswana': 'بوتسوانا',
+      'Brazil': 'البرازيل',
+      'Brunei': 'بروناي',
+      'Bulgaria': 'بلغاريا',
+      'Burkina Faso': 'بوركينا فاسو',
+      'Burundi': 'بوروندي',
+      'Cambodia': 'كمبوديا',
+      'Cameroon': 'الكاميرون',
+      'Canada': 'كندا',
+      'Cape Verde': 'الرأس الأخضر',
+      'Central African Republic': 'جمهورية أفريقيا الوسطى',
+      'Chad': 'تشاد',
+      'Chile': 'تشيلي',
+      'China': 'الصين',
+      'Colombia': 'كولومبيا',
+      'Comoros': 'جزر القمر',
+      'Congo': 'الكونغو',
+      'Costa Rica': 'كوستاريكا',
+      'Croatia': 'كرواتيا',
+      'Cuba': 'كوبا',
+      'Cyprus': 'قبرص',
+      'Czech Republic': 'جمهورية التشيك',
+      'Denmark': 'الدنمارك',
+      'Djibouti': 'جيبوتي',
+      'Dominica': 'دومينيكا',
+      'Dominican Republic': 'جمهورية الدومينيكان',
+      'East Timor': 'تيمور الشرقية',
+      'Ecuador': 'الإكوادور',
+      'Egypt': 'مصر',
+      'El Salvador': 'السلفادور',
+      'Equatorial Guinea': 'غينيا الاستوائية',
+      'Eritrea': 'إريتريا',
+      'Estonia': 'إستونيا',
+      'Eswatini': 'إسواتيني',
+      'Ethiopia': 'إثيوبيا',
+      'Fiji': 'فيجي',
+      'Finland': 'فنلندا',
+      'France': 'فرنسا',
+      'Gabon': 'الغابون',
+      'Gambia': 'غامبيا',
+      'Georgia': 'جورجيا',
+      'Germany': 'ألمانيا',
+      'Ghana': 'غانا',
+      'Greece': 'اليونان',
+      'Grenada': 'غرينادا',
+      'Guatemala': 'غواتيمالا',
+      'Guinea': 'غينيا',
+      'Guinea-Bissau': 'غينيا بيساو',
+      'Guyana': 'غيانا',
+      'Haiti': 'هايتي',
+      'Honduras': 'هندوراس',
+      'Hungary': 'المجر',
+      'Iceland': 'آيسلندا',
+      'India': 'الهند',
+      'Indonesia': 'إندونيسيا',
+      'Iran': 'إيران',
+      'Iraq': 'العراق',
+      'Ireland': 'أيرلندا',
+      'Israel': 'إسرائيل',
+      'Italy': 'إيطاليا',
+      'Ivory Coast': 'ساحل العاج',
+      'Jamaica': 'جامايكا',
+      'Japan': 'اليابان',
+      'Jordan': 'الأردن',
+      'Kazakhstan': 'كازاخستان',
+      'Kenya': 'كينيا',
+      'Kiribati': 'كيريباتي',
+      'Korea, North': 'كوريا الشمالية',
+      'Korea, South': 'كوريا الجنوبية',
+      'Kosovo': 'كوسوفو',
+      'Kuwait': 'الكويت',
+      'Kyrgyzstan': 'قيرغيزستان',
+      'Laos': 'لاوس',
+      'Latvia': 'لاتفيا',
+      'Lebanon': 'لبنان',
+      'Lesotho': 'ليسوتو',
+      'Liberia': 'ليبيريا',
+      'Libya': 'ليبيا',
+      'Liechtenstein': 'ليختنشتاين',
+      'Lithuania': 'ليتوانيا',
+      'Luxembourg': 'لوكسمبورغ',
+      'Madagascar': 'مدغشقر',
+      'Malawi': 'مالاوي',
+      'Malaysia': 'ماليزيا',
+      'Maldives': 'جزر المالديف',
+      'Mali': 'مالي',
+      'Malta': 'مالطا',
+      'Marshall Islands': 'جزر مارشال',
+      'Mauritania': 'موريتانيا',
+      'Mauritius': 'موريشيوس',
+      'Mexico': 'المكسيك',
+      'Micronesia': 'ميكرونيزيا',
+      'Moldova': 'مولدوفا',
+      'Monaco': 'موناكو',
+      'Mongolia': 'منغوليا',
+      'Montenegro': 'الجبل الأسود',
+      'Morocco': 'المغرب',
+      'Mozambique': 'موزمبيق',
+      'Myanmar': 'ميانمار',
+      'Namibia': 'ناميبيا',
+      'Nauru': 'ناورو',
+      'Nepal': 'نيبال',
+      'Netherlands': 'هولندا',
+      'New Zealand': 'نيوزيلندا',
+      'Nicaragua': 'نيكاراغوا',
+      'Niger': 'النيجر',
+      'Nigeria': 'نيجيريا',
+      'North Macedonia': 'مقدونيا الشمالية',
+      'Norway': 'النرويج',
+      'Oman': 'عُمان',
+      'Pakistan': 'باكستان',
+      'Palau': 'بالاو',
+      'Panama': 'بنما',
+      'Papua New Guinea': 'بابوا غينيا الجديدة',
+      'Paraguay': 'باراغواي',
+      'Peru': 'بيرو',
+      'Philippines': 'الفلبين',
+      'Poland': 'بولندا',
+      'Portugal': 'البرتغال',
+      'Qatar': 'قطر',
+      'Romania': 'رومانيا',
+      'Russia': 'روسيا',
+      'Rwanda': 'رواندا',
+      'Saint Kitts and Nevis': 'سانت كيتس ونيفيس',
+      'Saint Lucia': 'سانت لوسيا',
+      'Saint Vincent and the Grenadines': 'سانت فينسنت والغرينادين',
+      'Samoa': 'ساموا',
+      'San Marino': 'سان مارينو',
+      'Sao Tome and Principe': 'ساو تومي وبرينسيبي',
+      'Saudi Arabia': 'السعودية',
+      'Senegal': 'السنغال',
+      'Serbia': 'صربيا',
+      'Seychelles': 'سيشل',
+      'Sierra Leone': 'سيراليون',
+      'Singapore': 'سنغافورة',
+      'Slovakia': 'سلوفاكيا',
+      'Slovenia': 'سلوفينيا',
+      'Solomon Islands': 'جزر سليمان',
+      'Somalia': 'الصومال',
+      'South Africa': 'جنوب أفريقيا',
+      'South Sudan': 'جنوب السودان',
+      'Spain': 'إسبانيا',
+      'Sri Lanka': 'سريلانكا',
+      'Sudan': 'السودان',
+      'Suriname': 'سورينام',
+      'Sweden': 'السويد',
+      'Switzerland': 'سويسرا',
+      'Syria': 'سوريا',
+      'Taiwan': 'تايوان',
+      'Tajikistan': 'طاجيكستان',
+      'Tanzania': 'تنزانيا',
+      'Thailand': 'تايلاند',
+      'Togo': 'توغو',
+      'Tonga': 'تونغا',
+      'Trinidad and Tobago': 'ترينيداد وتوباغو',
+      'Tunisia': 'تونس',
+      'Turkey': 'تركيا',
+      'Turkmenistan': 'تركمانستان',
+      'Tuvalu': 'توفالو',
+      'Uganda': 'أوغندا',
+      'Ukraine': 'أوكرانيا',
+      'United Arab Emirates': 'الإمارات',
+      'United Kingdom': 'المملكة المتحدة',
+      'United States': 'الولايات المتحدة',
+      'Uruguay': 'أوروغواي',
+      'Uzbekistan': 'أوزبكستان',
+      'Vanuatu': 'فانواتو',
+      'Vatican City': 'الفاتيكان',
+      'Venezuela': 'فنزويلا',
+      'Vietnam': 'فيتنام',
+      'Yemen': 'اليمن',
+      'Zambia': 'زامبيا',
+      'Zimbabwe': 'زيمبابوي'
+    };
+
+    function toFlagEmoji(cca2){
+      if(!cca2) return '';
+      const base = 127397;
+      return [...cca2.toUpperCase()].map(c=>String.fromCodePoint(base + c.charCodeAt(0))).join('');
+    }
+
+    function formatNumber(n){
+      try{
+        return new Intl.NumberFormat('ar-EG').format(n);
+      }catch(_){
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      }
+    }
+
+    function getArabicName(nameObj){
+      // استخدم ترجمة الاسم العربي إذا كانت متاحة
+      if(nameObj?.translations?.ara?.official) return nameObj.translations.ara.official;
+      if(nameObj?.translations?.ara?.common) return nameObj.translations.ara.common;
+      if(nameObj?.nativeName?.ara?.official) return nameObj.nativeName.ara.official;
+      if(nameObj?.nativeName?.ara?.common) return nameObj.nativeName.ara.common;
+      
+      // استخدام قاموس الترجمة اليدوي
+      const engName = nameObj?.common || nameObj?.official || '';
+      return countryNamesAr[engName] || engName || '—';
+    }
+
+    function difficultyOf(country){
+      const pop = country.population || 0;
+      const sub = country.subregion || '';
+      const islandSubs = ['Caribbean','Micronesia','Melanesia','Polynesia'];
+      
+      if(pop >= 50_000_000) return 'easy';
+      if(pop >= 10_000_000) return islandSubs.includes(sub) ? 'hard' : 'medium';
+      if(pop >= 2_000_000) return islandSubs.includes(sub) ? 'very_hard' : 'hard';
+      return 'very_hard';
+    }
+
+    function languageList(langs){
+      if(!langs) return '—';
+      
+      const langMap = {
+        'Arabic':'العربية',
+        'English':'الإنجليزية',
+        'French':'الفرنسية',
+        'Spanish':'الإسبانية',
+        'Portuguese':'البرتغالية',
+        'Russian':'الروسية',
+        'Chinese':'الصينية',
+        'Hindi':'الهندية',
+        'Bengali':'البنغالية',
+        'Japanese':'اليابانية',
+        'Korean':'الكورية',
+        'German':'الألمانية',
+        'Italian':'الإيطالية',
+        'Dutch':'الهولندية',
+        'Swahili':'السواحيلية',
+        'Turkish':'التركية',
+        'Persian':'الفارسية',
+        'Urdu':'الأردية',
+        'Indonesian':'الإندونيسية',
+        'Malay':'الملايوية',
+        'Thai':'التايلاندية',
+        'Vietnamese':'الفيتنامية',
+        'Greek':'اليونانية',
+        'Polish':'البولندية',
+        'Ukrainian':'الأوكرانية',
+        'Romanian':'الرومانية',
+        'Hungarian':'الهنغارية',
+        'Czech':'التشيكية',
+        'Swedish':'السويدية',
+        'Danish':'الدنماركية',
+        'Finnish':'الفنلندية',
+        'Norwegian':'النرويجية',
+        'Hebrew':'العبرية',
+        'Amharic':'الأمهرية',
+        'Somali':'الصومالية',
+        'Hausa':'الهوسا',
+        'Yoruba':'اليوروبا',
+        'Zulu':'الزولو',
+        'Afrikaans':'الأفريقانية',
+        'Sinhala':'السنهالية',
+        'Tamil':'التاميلية',
+        'Nepali':'النيبالية',
+        'Burmese':'البورمية',
+        'Khmer':'الخميرية',
+        'Lao':'اللاوية',
+        'Mongolian':'المنغولية',
+        'Tibetan':'التبتية',
+        'Uyghur':'الأويغورية',
+        'Kazakh':'الكازاخية',
+        'Kurdish':'الكردية',
+        'Pashto':'البشتوية',
+        'Dari':'الدارية',
+        'Tajik':'الطاجيكية',
+        'Uzbek':'الأوزبكية',
+        'Azerbaijani':'الأذرية',
+        'Armenian':'الأرمنية',
+        'Georgian':'الجورجية',
+        'Bulgarian':'البلغارية',
+        'Serbian':'الصربية',
+        'Croatian':'الكرواتية',
+        'Albanian':'الألبانية',
+        'Maltese':'المالطية',
+        'Icelandic':'الأيسلندية',
+        'Faroese':'الفاروية',
+        'Greenlandic':'الجرينلاندية',
+        'Sami':'السامي',
+        'Basque':'الباسكية',
+        'Catalan':'الكتالونية',
+        'Galician':'الجاليكية',
+        'Welsh':'الويلزية',
+        'Irish':'الأيرلندية',
+        'Scottish Gaelic':'الغيلية الاسكتلندية',
+        'Breton':'البريتونية',
+        'Corsican':'الكورسيكية',
+        'Sardinian':'السردينية',
+        'Frisian':'الفريزية',
+        'Luxembourgish':'اللوكسمبورغية',
+        'Romansh':'الرومانشية',
+        'Quechua':'الكيشوا',
+        'Guarani':'الغوارانية',
+        'Aymara':'الأيمارا',
+        'Mapuche':'المابودونغون',
+        'Hawaiian':'الهاوايية',
+        'Maori':'الماورية',
+        'Samoan':'الساموانية',
+        'Tongan':'التونغية',
+        'Fijian':'الفيجية',
+        'Dzongkha':'الزونخا',
+        'Maldivian':'المالديفية',
+        'Tigrinya':'التغرينية',
+        'Oromo':'الأورومو',
+        'Kinyarwanda':'الكينيارواندا',
+        'Kirundi':'الكيروندية',
+        'Shona':'الشونا',
+        'Sesotho':'السيسوتو',
+        'Setswana':'السيتسوانا',
+        'Xhosa':'الخوسا',
+        'Swati':'السواتي',
+        'Ndebele':'النديبيلي',
+        'Venda':'الفيندا',
+        'Tsonga':'التسونجا',
+        'Sango':'السانغوية',
+        'Fulah':'الفولانية',
+        'Wolof':'الولوفية',
+        'Mandinka':'الماندينكا',
+        'Bambara':'البامبارا',
+        'Ewe':'الإيوي',
+        'Twi':'التوي',
+        'Ga':'الغا',
+        'Igbo':'الإيجبو',
+        'Fang':'الفانغ',
+        'Kikongo':'الكيكونغو',
+        'Lingala':'اللينغالا',
+        'Chewa':'الشيشيوا',
+        'Makhuwa':'الماخوا',
+        'Yao':'اليو',
+        'Lomwe':'اللوموي',
+        'Sena':'السينا',
+        'Ndau':'النداو',
+        'Tswa':'التسوا',
+        'Ronga':'الرونجا',
+        'Chopi':'الشوبي',
+        'Gitonga':'الغيتونجا',
+        'Chuwabu':'الشوابو',
+        'Makonde':'المكوندي',
+        'Mwani':'المواني'
+      };
+
+      const names = Object.values(langs).map(l => langMap[l] || l);
+      return [...new Set(names)].join('، ');
+    }
+
+    // ————— Data Fetch —————
+    let allCountries = [];
+    let filtered = [];
+
+    async function loadCountries(){
+      loadingEl.style.display = 'flex';
+      try{
+        const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,capital,region,subregion,languages,population');
+        const data = await res.json();
+        
+        allCountries = data
+          .filter(c => c.cca2) // تأكد من وجود رمز الدولة
+          .map(c => {
+            const nameAr = getArabicName(c.name);
+            return {
+              ...c,
+              nameAr,
+              flag: toFlagEmoji(c.cca2),
+              difficulty: difficultyOf(c),
+              isArab: arabCca2.has(c.cca2.toUpperCase())
+            };
+          })
+          .sort((a,b)=> a.nameAr.localeCompare(b.nameAr,'ar'));
+      }catch(e){
+        console.error(e);
+        alert('تعذر تحميل بيانات الدول. تحقق من الاتصال ثم أعد المحاولة.');
+      }finally{
+        loadingEl.style.display = 'none';
+      }
+    }
+
+    // ————— UI Bindings —————
+    levelEl.addEventListener('change', () => {
+      const level = levelEl.value;
+      if(!level){ countryEl.disabled = true; return; }
+
+      if(level === 'arab'){
+        filtered = allCountries.filter(c => c.isArab);
+      }else if(level === 'all'){
+        filtered = allCountries;
+      }else{
+        filtered = allCountries.filter(c => c.difficulty === level);
+      }
+
+      // إعادة بناء قائمة الدول
+      countryEl.innerHTML = '';
+      if(filtered.length === 0){
+        countryEl.innerHTML = '<option value="">لا توجد دول لهذا المستوى</option>';
+        countryEl.disabled = true;
+        gameCard.style.display = 'none';
+        return;
+      }
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = 'اختر الدولة…';
+      placeholder.selected = true;
+      placeholder.disabled = true;
+      countryEl.appendChild(placeholder);
+
+      filtered.forEach((c, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${c.flag}  ${c.nameAr}`;
+        countryEl.appendChild(opt);
+      });
+
+      countryEl.disabled = false;
+      gameCard.style.display = 'none';
+    });
+
+    countryEl.addEventListener('change', () => {
+      const idx = Number(countryEl.value);
+      const c = filtered[idx];
+      if(!c) return;
+
+      flagEl.textContent = c.flag || '🏳️';
+      nameEl.textContent = c.nameAr;
+
+      const capitals = (c.capital && c.capital.length) ? c.capital.join('، ') : '—';
+      capitalEl.textContent = capitals;
+
+      const region = regionAr[c.region] || c.region || '—';
+      const sub = subregionAr[c.subregion] || c.subregion || '';
+      locationEl.textContent = sub ? `${region} — ${sub}` : region;
+
+      languagesEl.textContent = languageList(c.languages);
+      populationEl.textContent = c.population ? `${formatNumber(c.population)} نسمة` : '—';
+
+      gameCard.style.display = 'block';
+
+      // تخزين البيانات لزر النسخ
+      gameCard.dataset.flag = c.flag;
+      gameCard.dataset.name = c.nameAr;
+      gameCard.dataset.capital = capitals;
+      gameCard.dataset.location = locationEl.textContent;
+    });
+
+    function showToast(msg='تم النسخ إلى الحافظة ✔︎'){
+      toastEl.textContent = msg;
+      toastEl.style.display = 'block';
+      setTimeout(()=> toastEl.style.display = 'none', 1500);
+    }
+
+    async function copyToClipboard(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast();
+      }catch(_){
+        // بديل للمتصفحات القديمة
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta);
+        ta.select(); ta.setSelectionRange(0, text.length);
+        document.execCommand('copy');
+        ta.remove();
+        showToast();
+      }
+    }
+
+    copyAllBtn.addEventListener('click', () => {
+      const flag = gameCard.dataset.flag || '';
+      if(!flag){ showToast('اختر دولة أولا'); return; }
+      const block =
+`
+ألعاب-𖤍|𝐑𝐄𝐃𝐒𝐖𝐎𝐑𝐃
+لعبة تخمين الاعلام. 
+_______________
+               ${flag}
+
+_______________`;
+      copyToClipboard(block);
+    });
+
+    // بدء التحميل
+    loadCountries();
+  </script>
+</body>
+</html>
